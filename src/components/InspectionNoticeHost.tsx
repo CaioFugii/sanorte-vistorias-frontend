@@ -3,7 +3,10 @@ import { Notifications } from "@mui/icons-material";
 import { useEffect, useState } from "react";
 import { InspectionNotice } from "@/domain";
 import { appRepository } from "@/repositories/AppRepository";
-import { openInspectionNoticeStream } from "@/api/inspectionNoticeStream";
+import {
+  InspectionNoticeAuthError,
+  openInspectionNoticeStream,
+} from "@/api/inspectionNoticeStream";
 import { useAuthStore } from "@/stores/authStore";
 import { router } from "@/app/router";
 
@@ -42,8 +45,8 @@ export function InspectionNoticeHost(): JSX.Element | null {
             );
             setLiveNotice(notice);
           }, controller.signal);
-        } catch {
-          // reconecta abaixo, salvo quando o efeito desmonta
+        } catch (error) {
+          if (error instanceof InspectionNoticeAuthError) return;
         }
         if (cancelled || controller.signal.aborted) return;
         await new Promise<void>((resolve) => {

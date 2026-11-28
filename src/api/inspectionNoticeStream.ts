@@ -1,4 +1,12 @@
 import { InspectionNotice } from "@/domain";
+import { expireSession } from "@/api/apiClient";
+
+export class InspectionNoticeAuthError extends Error {
+  constructor() {
+    super("Sessão expirada.");
+    this.name = "InspectionNoticeAuthError";
+  }
+}
 
 function apiBaseUrl(): string {
   return (import.meta.env.VITE_API_URL as string) || "http://localhost:3000";
@@ -13,7 +21,9 @@ export async function openInspectionNoticeStream(
   signal: AbortSignal,
 ): Promise<void> {
   const token = authToken();
-  if (!token) return;
+  if (!token) {
+    throw new InspectionNoticeAuthError();
+  }
 
   const response = await fetch(`${apiBaseUrl()}/inspection-notices/stream`, {
     method: "GET",
@@ -23,6 +33,11 @@ export async function openInspectionNoticeStream(
     },
     signal,
   });
+
+  if (response.status === 401) {
+    expireSession();
+    throw new InspectionNoticeAuthError();
+  }
 
   if (!response.ok || !response.body) {
     throw new Error("Não foi possível abrir o aviso da pendência.");

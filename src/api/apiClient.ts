@@ -71,14 +71,18 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+export function expireSession(): void {
+  sessionStorage.removeItem("auth_token");
+  localStorage.removeItem("auth_token");
+  localStorage.removeItem("auth_user");
+  window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+}
+
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error.response?.status === 401) {
-      sessionStorage.removeItem("auth_token");
-      localStorage.removeItem("auth_token");
-      localStorage.removeItem("auth_user");
-      window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+      expireSession();
       return Promise.reject(error);
     }
     const data = error.response?.data;
