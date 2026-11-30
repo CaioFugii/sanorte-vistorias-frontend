@@ -54,8 +54,16 @@ export async function openInspectionNoticeStream(
     const parts = buffer.split("\n\n");
     buffer = parts.pop() ?? "";
     for (const part of parts) {
-      const dataLine = part
-        .split("\n")
+      const lines = part.split("\n");
+      if (
+        lines.some(
+          (line) => line.startsWith("event:") && line.slice(6).trim() === "unauthorized",
+        )
+      ) {
+        expireSession();
+        throw new InspectionNoticeAuthError();
+      }
+      const dataLine = lines
         .filter((line) => line.startsWith("data:"))
         .map((line) => line.slice(5).trim())
         .join("\n");
