@@ -1477,10 +1477,10 @@ Response 200:
 ### GET /service-orders/to-do
 
 - Auth: JWT + aba `painel_a_realizar`. O Administrador passa. Sem a aba, `403`.
-- Query: `month` (`YYYY-MM`; ausente ou futuro cai no mês atual), `page`, `limit`, `osNumber`, `equipe`, `resultado` (mínimo 3 caracteres), `sectorId`, `contractId`, `field`, `remote`, `postWork`.
+- Query: `month` (`YYYY-MM`; ausente ou futuro cai no mês atual), `page`, `limit`, `osNumber`, `equipe`, `resultado` (mínimo 3 caracteres), `sectorId`, `contractId`, `module` (`REMOTO` ou `POS_OBRA`; filtra a coluna Módulo).
 - Uma linha por OS ou obra e etapa (`REMOTO` ou `POS_OBRA`). `total` conta linhas. Rascunho tira a linha.
 - Remoto usa o mês de referência (no mês atual, do dia 1 até hoje). Pós-obra da OS e a obra usam o mês anterior inteiro. Obra inativa ou cancelada fica de fora. Campo da obra não tira a Pós-obra.
-- `postWork=true` devolve vazio. `remote=false` só Remoto. `postWork=false` só Pós-obra. `field` ou `remote` definido tira a obra.
+- `module=REMOTO` traz só Remoto. `module=POS_OBRA` traz só Pós-obra (OS e obra). Sem `module`, traz os dois. Outro valor responde `400`.
 - A linha traz `source`, `stage`, `serviceOrderId` ou `investmentWorkId`, `contractId`, `osNumber`, `sectorName`, `address`, `field`, `remote`, `postWork`, `postWorkRequired`, `status`, `equipe`, `fimExecucao`, `tempoExecucaoEfetivo`, `resultado`, `updatedAt` e os ids de vistoria dos chips. Obra devolve `field` e `remote` `null`, `postWork` `false` e `resultado` `null`.
 
 ### GET /service-orders/to-do/summary
@@ -1492,7 +1492,7 @@ Response 200:
 ### GET /service-orders/to-do/export
 
 - Auth e filtros iguais à lista, sem paginação. Máximo de 5000 linhas, sem aviso.
-- Arquivo `a-realizar-YYYY-MM-DD.xlsx`, com a coluna Etapa logo depois de Número da OS. Célula vazia onde a linha traz `null`.
+- Arquivo `a-realizar-YYYY-MM-DD.xlsx`, com a coluna Módulo logo depois de Número da OS. Célula vazia onde a linha traz `null`.
 
 ### POST /service-orders/import
 

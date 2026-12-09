@@ -191,9 +191,7 @@ export interface ToDoQuery {
   osNumber?: string;
   sectorId?: string;
   contractId?: string;
-  field?: boolean;
-  remote?: boolean;
-  postWork?: boolean;
+  module?: "REMOTO" | "POS_OBRA";
   equipe?: string;
   resultado?: string;
 }

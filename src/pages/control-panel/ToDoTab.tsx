@@ -43,7 +43,7 @@ const DEFAULT_LIMIT = 10;
 const MIN_SEARCH_LENGTH = 3;
 const SEARCH_DEBOUNCE_MS = 400;
 
-type TriState = "" | "true" | "false";
+type ToDoModule = ToDoLine["stage"];
 
 function toSearchParam(value: string): string | undefined {
   const trimmed = value.trim();
@@ -148,9 +148,7 @@ export function ToDoTab({
   const [sectorId, setSectorId] = useState("");
   const [contractId, setContractId] = useState(initialContractId);
   const [monthKey, setMonthKey] = useState(currentMonthKey);
-  const [field, setField] = useState<TriState>("");
-  const [remote, setRemote] = useState<TriState>("");
-  const [postWork, setPostWork] = useState<TriState>("");
+  const [module, setModule] = useState<"" | ToDoModule>("");
   const [equipe, setEquipe] = useState("");
   const [resultado, setResultado] = useState("");
   const [result, setResult] = useState<PaginatedResponse<ToDoLine> | null>(null);
@@ -180,13 +178,11 @@ export function ToDoTab({
       osNumber: osNumberFilter,
       sectorId: sectorId.trim() || undefined,
       contractId: contractId.trim() || undefined,
-      field: field === "" ? undefined : field === "true",
-      remote: remote === "" ? undefined : remote === "true",
-      postWork: postWork === "" ? undefined : postWork === "true",
+      module: module || undefined,
       equipe: equipeFilter,
       resultado: resultadoFilter,
     }),
-    [monthKey, osNumberFilter, sectorId, contractId, field, remote, postWork, equipeFilter, resultadoFilter]
+    [monthKey, osNumberFilter, sectorId, contractId, module, equipeFilter, resultadoFilter]
   );
 
   useEffect(() => {
@@ -229,9 +225,7 @@ export function ToDoTab({
     setSectorId("");
     setContractId(initialContractId);
     setMonthKey(currentMonthKey());
-    setField("");
-    setRemote("");
-    setPostWork("");
+    setModule("");
     setEquipe("");
     setResultado("");
     setPage(1);
@@ -306,9 +300,23 @@ export function ToDoTab({
             setPage(1);
           }}
         />
-        <TriFilter label="Campo" value={field} onChange={(value) => { setField(value); setPage(1); }} />
-        <TriFilter label="Remoto" value={remote} onChange={(value) => { setRemote(value); setPage(1); }} />
-        <TriFilter label="Pós-obra" value={postWork} onChange={(value) => { setPostWork(value); setPage(1); }} />
+        <FormControl size="small" sx={{ minWidth: 200 }}>
+          <InputLabel>Módulo</InputLabel>
+          <Select
+            value={module}
+            label="Módulo"
+            onChange={(event) => {
+              setModule(event.target.value as "" | ToDoModule);
+              setPage(1);
+            }}
+          >
+            <MenuItem value="">
+              <em>Todos os módulos</em>
+            </MenuItem>
+            <MenuItem value="REMOTO">Remoto</MenuItem>
+            <MenuItem value="POS_OBRA">Pós-obra</MenuItem>
+          </Select>
+        </FormControl>
         <TextField
           size="small"
           label="Equipe PDA"
@@ -339,7 +347,7 @@ export function ToDoTab({
             <TableHead>
               <TableRow>
                 <TableCell>Número da OS</TableCell>
-                <TableCell>Etapa</TableCell>
+                <TableCell>Módulo</TableCell>
                 <TableCell>Setor</TableCell>
                 <TableCell>Endereço</TableCell>
                 <TableCell>Campo</TableCell>
@@ -415,27 +423,6 @@ export function ToDoTab({
         )}
       </SectionTable>
     </Box>
-  );
-}
-
-function TriFilter({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: TriState;
-  onChange: (value: TriState) => void;
-}): JSX.Element {
-  return (
-    <FormControl size="small" sx={{ minWidth: 140 }}>
-      <InputLabel>{label}</InputLabel>
-      <Select value={value} label={label} onChange={(event) => onChange(event.target.value as TriState)}>
-        <MenuItem value=""><em>Todos</em></MenuItem>
-        <MenuItem value="true">Sim</MenuItem>
-        <MenuItem value="false">Não</MenuItem>
-      </Select>
-    </FormControl>
   );
 }
 
