@@ -813,6 +813,7 @@ export class AppRepository implements IAppRepository {
     periodFrom?: string;
     periodTo?: string;
     module?: ModuleType;
+    modules?: ModuleType[];
     inspectionScope?: InspectionScope;
     teamId?: string;
     createdByUserId?: string;

@@ -969,6 +969,7 @@ export class ApiRepository {
     periodFrom?: string;
     periodTo?: string;
     module?: ModuleType;
+    modules?: ModuleType[];
     inspectionScope?: InspectionScope;
     teamId?: string;
     createdByUserId?: string;
@@ -984,7 +985,12 @@ export class ApiRepository {
     page?: number;
     limit?: number;
   }): Promise<PaginatedResponse<InspectionListItem>> {
-    const response = await apiClient.get<PaginatedResponse<InspectionListItem>>("/inspections", { params });
+    const response = await apiClient.get<PaginatedResponse<InspectionListItem>>("/inspections", {
+      params: {
+        ...params,
+        modules: params?.modules?.join(","),
+      },
+    });
     return response.data;
   }
 

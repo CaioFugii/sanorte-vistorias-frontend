@@ -142,11 +142,7 @@ export const InspectionsPage = ({
     [moduleOptions]
   );
   const initialSelectedModule: ModuleType | "" =
-    defaultModule && availableModules.includes(defaultModule)
-      ? defaultModule
-      : moduleOptions && moduleOptions.length > 0
-        ? moduleOptions[0]
-        : "";
+    defaultModule && availableModules.includes(defaultModule) ? defaultModule : "";
   const defaultContractId =
     showContractFilter && assignedContracts.length === 1 ? assignedContracts[0].id : "";
   const listQueryDefaults = useMemo(
@@ -264,12 +260,9 @@ export const InspectionsPage = ({
       return;
     }
     if (selectedModule && !availableModules.includes(selectedModule as ModuleType)) {
-      setValues({
-        module: moduleOptions && moduleOptions.length > 0 ? moduleOptions[0] : "",
-        page: "1",
-      });
+      setValues({ module: "", page: "1" });
     }
-  }, [defaultModule, availableModules, moduleOptions, selectedModule, setValues]);
+  }, [defaultModule, availableModules, selectedModule, setValues]);
 
   useEffect(() => {
     if (!showContractFilter || user?.role !== UserRole.ADMIN) return;
@@ -367,6 +360,10 @@ export const InspectionsPage = ({
           limit,
           osNumber: osNumberFilter,
           module: selectedModule || undefined,
+          modules:
+            !selectedModule && moduleOptions && moduleOptions.length > 0
+              ? availableModules
+              : undefined,
           contractId: effectiveContractId,
           teamId: embedded ? selectedTeamId || undefined : undefined,
           createdByUserId: embedded ? selectedFiscalId || undefined : undefined,
@@ -396,6 +393,8 @@ export const InspectionsPage = ({
     osNumberFilter,
     refreshNonce,
     selectedModule,
+    moduleOptions,
+    availableModules,
     effectiveContractId,
     selectedTeamId,
     selectedFiscalId,
@@ -721,10 +720,14 @@ export const InspectionsPage = ({
         />
         {!isFiscal && (
           <FormControl size="small" sx={{ minWidth: 240 }}>
-            <InputLabel>Módulo</InputLabel>
+            <InputLabel id="inspection-module-label" shrink>
+              Módulo
+            </InputLabel>
             <Select
+              labelId="inspection-module-label"
               value={selectedModule}
               label="Módulo"
+              displayEmpty
               onChange={(event) => {
                 setFilter("module", event.target.value as ModuleType | "");
               }}

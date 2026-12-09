@@ -1793,6 +1793,7 @@ Observação: imagens de referência dos itens ficam no `GET /checklists/:id` (`
   - `periodFrom` (`YYYY-MM-DD`)
   - `periodTo` (`YYYY-MM-DD`)
   - `module`
+  - `modules` (CSV ou repetido). Quando `module` não é enviado, restringe a um conjunto de módulos (ex.: Painel de Controle → Vistorias com "Todos os módulos")
   - `inspectionScope` (`TEAM` | `COLLABORATOR`)
   - `teamId`
   - `createdByUserId` (UUID do fiscal responsável pela vistoria)
