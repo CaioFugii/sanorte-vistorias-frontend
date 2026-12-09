@@ -194,6 +194,7 @@ export interface ToDoQuery {
   module?: "REMOTO" | "POS_OBRA";
   equipe?: string;
   resultado?: string;
+  address?: string;
 }
 
 export interface ServiceOrder {

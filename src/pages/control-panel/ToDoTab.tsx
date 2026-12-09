@@ -151,15 +151,18 @@ export function ToDoTab({
   const [module, setModule] = useState<"" | ToDoModule>("");
   const [equipe, setEquipe] = useState("");
   const [resultado, setResultado] = useState("");
+  const [address, setAddress] = useState("");
   const [result, setResult] = useState<PaginatedResponse<ToDoLine> | null>(null);
   const [summary, setSummary] = useState<ToDoSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const debouncedOsNumber = useDebouncedValue(osNumber, SEARCH_DEBOUNCE_MS);
   const debouncedEquipe = useDebouncedValue(equipe, SEARCH_DEBOUNCE_MS);
   const debouncedResultado = useDebouncedValue(resultado, SEARCH_DEBOUNCE_MS);
+  const debouncedAddress = useDebouncedValue(address, SEARCH_DEBOUNCE_MS);
   const osNumberFilter = toSearchParam(debouncedOsNumber);
   const equipeFilter = toSearchParam(debouncedEquipe);
   const resultadoFilter = toSearchParam(debouncedResultado);
+  const addressFilter = toSearchParam(debouncedAddress);
   const columnCount = 13 + (canInspect ? 1 : 0);
 
   useEffect(() => {
@@ -181,8 +184,9 @@ export function ToDoTab({
       module: module || undefined,
       equipe: equipeFilter,
       resultado: resultadoFilter,
+      address: addressFilter,
     }),
-    [monthKey, osNumberFilter, sectorId, contractId, module, equipeFilter, resultadoFilter]
+    [monthKey, osNumberFilter, sectorId, contractId, module, equipeFilter, resultadoFilter, addressFilter]
   );
 
   useEffect(() => {
@@ -228,6 +232,7 @@ export function ToDoTab({
     setModule("");
     setEquipe("");
     setResultado("");
+    setAddress("");
     setPage(1);
   };
 
@@ -334,6 +339,15 @@ export function ToDoTab({
           onChange={(event) => { setResultado(event.target.value); setPage(1); }}
           InputLabelProps={{ shrink: true }}
           sx={{ minWidth: 200 }}
+        />
+        <TextField
+          size="small"
+          label="Endereço"
+          placeholder="Buscar endereço"
+          value={address}
+          onChange={(event) => { setAddress(event.target.value); setPage(1); }}
+          InputLabelProps={{ shrink: true }}
+          sx={{ minWidth: 220 }}
         />
         <Button variant="outlined" startIcon={<FilterAltOff />} onClick={clearFilters} disabled={loading || !navigator.onLine}>
           Limpar filtros

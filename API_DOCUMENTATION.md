@@ -1477,7 +1477,7 @@ Response 200:
 ### GET /service-orders/to-do
 
 - Auth: JWT + aba `painel_a_realizar`. O Administrador passa. Sem a aba, `403`.
-- Query: `month` (`YYYY-MM`; ausente ou futuro cai no mês atual), `page`, `limit`, `osNumber`, `equipe`, `resultado` (mínimo 3 caracteres), `sectorId`, `contractId`, `module` (`REMOTO` ou `POS_OBRA`; filtra a coluna Módulo).
+- Query: `month` (`YYYY-MM`; ausente ou futuro cai no mês atual), `page`, `limit`, `osNumber`, `equipe`, `resultado`, `address` (mínimo 3 caracteres; `address` busca o endereço da OS e da obra), `sectorId`, `contractId`, `module` (`REMOTO` ou `POS_OBRA`; filtra a coluna Módulo).
 - Uma linha por OS ou obra e etapa (`REMOTO` ou `POS_OBRA`). `total` conta linhas. Rascunho tira a linha.
 - Remoto usa o mês de referência (no mês atual, do dia 1 até hoje). Pós-obra da OS e a obra usam o mês anterior inteiro. Obra inativa ou cancelada fica de fora. Campo da obra não tira a Pós-obra.
 - `module=REMOTO` traz só Remoto. `module=POS_OBRA` traz só Pós-obra (OS e obra). Sem `module`, traz os dois. Outro valor responde `400`.
