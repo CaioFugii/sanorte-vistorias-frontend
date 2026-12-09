@@ -46,7 +46,6 @@ import { ListPagination } from "@/components/ListPagination";
 import { SafetyKpiStrip } from "@/pages/analytics/components/SafetyKpiStrip";
 import { DateFilterHint } from "@/pages/analytics/components/DateFilterHint";
 import { SafetyFiscaisTab } from "@/pages/analytics/components/SafetyFiscaisTab";
-import { SafetyInspectionsTab } from "@/pages/analytics/components/SafetyInspectionsTab";
 import { QualityOverviewTab } from "@/pages/analytics/components/QualityOverviewTab";
 import { QualityNonConformitiesList } from "@/pages/analytics/components/QualityNonConformitiesList";
 import { QualityForemenTab } from "@/pages/analytics/components/QualityForemenTab";
@@ -64,7 +63,6 @@ const MONTH_COLORS = ["#ef6c00", "#1976d2", "#fbc02d", "#2e7d32", "#8e24aa", "#0
 const SAFETY_TAB_KEYS = [
   "ranking",
   "overview",
-  "vistorias",
   "teams",
   "fiscais",
   "encarregados",
@@ -76,7 +74,6 @@ type SafetyTabKey = (typeof SAFETY_TAB_KEYS)[number];
 const SAFETY_TAB_ACCESS: Record<SafetyTabKey, AccessTab> = {
   ranking: AccessTab.SEGURANCA_DADOS_RANKING,
   overview: AccessTab.SEGURANCA_DADOS_VISAO_GERAL,
-  vistorias: AccessTab.SEGURANCA_DADOS_VISTORIAS,
   teams: AccessTab.SEGURANCA_DADOS_EQUIPES,
   fiscais: AccessTab.SEGURANCA_DADOS_FISCAIS,
   encarregados: AccessTab.SEGURANCA_DADOS_GESTAO,
@@ -94,7 +91,6 @@ const SAFETY_TAB_LABELS: Record<SafetyTabKey, string> = {
   encarregados: "Gestão",
   overview: "Visão Geral",
   nonconformities: "Não Conformidades",
-  vistorias: "Vistorias",
 };
 
 const CHART_HEADER_SX = {
@@ -896,15 +892,6 @@ export function SafetyAnalyticsPage(): JSX.Element {
           ))}
         </Tabs>
       </Paper>
-
-      {activeTabKey === "vistorias" && (
-        <SafetyInspectionsTab
-          contractId={selectedContractId || undefined}
-          dateFilterHint={
-            <DateFilterHint label={dateFilterLabel} isFiltered={isDateFiltered} />
-          }
-        />
-      )}
 
       {activeTabKey === "teams" && (
         <QualityTeamsTab

@@ -1,6 +1,6 @@
 import { Box, Paper, Typography } from "@mui/material";
 import { ReactNode } from "react";
-import { ModuleType } from "@/domain/enums";
+import { QUALITY_INSPECTION_MODULES } from "@/domain/inspectionModules";
 import { InspectionsPage } from "@/pages/InspectionsPage";
 
 const CHART_HEADER_SX = {
@@ -9,13 +9,6 @@ const CHART_HEADER_SX = {
   bgcolor: "transparent",
   borderBottom: "1px solid #e2e8f0",
 };
-
-const QUALITY_MODULE_OPTIONS = [
-  ModuleType.CAMPO,
-  ModuleType.REMOTO,
-  ModuleType.POS_OBRA,
-  ModuleType.OBRAS_INVESTIMENTO,
-];
 
 type QualityInspectionsTabProps = {
   contractId?: string;
@@ -46,7 +39,7 @@ export function QualityInspectionsTab({
       </Box>
       <Box sx={{ p: 2.5, bgcolor: "#f8fafc" }}>
         <InspectionsPage
-          moduleOptions={QUALITY_MODULE_OPTIONS}
+          moduleOptions={QUALITY_INSPECTION_MODULES}
           hideHeader
           embedded
           contractId={contractId}

@@ -1,5 +1,5 @@
 import { AccessAction, AccessTab, InspectionStatus, ModuleType, UserRole } from "../enums";
-import { AccessSubject, canAct, canSeeTab } from "./access-area";
+import { AccessSubject, canAct, canSeeTab, resolutionApprovalTab } from "./access-area";
 
 type InspectionRef = {
   status?: InspectionStatus | string | null;
@@ -41,6 +41,15 @@ export function canDeleteInspection(
   return user.role === UserRole.ADMIN;
 }
 
-export function canReviewResolution(user: AccessSubject | null | undefined): boolean {
-  return canSeeTab(user, AccessTab.PAINEL_PENDENCIAS_APROVACAO);
+export function canReviewResolution(
+  user: AccessSubject | null | undefined,
+  inspection?: InspectionRef | null
+): boolean {
+  if (!inspection?.module) {
+    return (
+      canSeeTab(user, AccessTab.PAINEL_PENDENCIAS_APROVACAO) ||
+      canSeeTab(user, AccessTab.SEGURANCA_PAINEL_PENDENCIAS_APROVACAO)
+    );
+  }
+  return canSeeTab(user, resolutionApprovalTab(inspection.module));
 }

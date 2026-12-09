@@ -81,6 +81,7 @@ const menuBlueprint: Array<MenuGroup & { screen?: AccessScreen }> = [
       icon: <Warning fontSize="small" />,
       items: [
         { path: "/safety/analytics", label: "Dados", icon: <BarChart fontSize="small" />, screen: "seguranca_dados" },
+        { path: "/safety/panel", label: "Painel de Controle", icon: <Assignment fontSize="small" />, screen: "seguranca_painel" },
       ],
     },
     {

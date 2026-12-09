@@ -721,7 +721,8 @@ Abas aceitas em `areas`:
 | Gestão | `gestao` |
 | Dados de Qualidade | `qualidade_dados_ranking`, `qualidade_dados_visao_geral`, `qualidade_dados_servicos`, `qualidade_dados_equipes`, `qualidade_dados_fiscais`, `qualidade_dados_gestao`, `qualidade_dados_nao_conformidades` |
 | Painel de Controle | `painel_global`, `painel_obras`, `painel_vistorias`, `painel_cadastros` (Histórico de Lançamentos), `painel_pendencias_ativas`, `painel_pendencias_aprovacao`, `painel_pendencias_resolvidas` |
-| Dados de Segurança | `seguranca_dados_ranking`, `seguranca_dados_visao_geral`, `seguranca_dados_vistorias`, `seguranca_dados_equipes`, `seguranca_dados_fiscais`, `seguranca_dados_gestao`, `seguranca_dados_nao_conformidades` |
+| Dados de Segurança | `seguranca_dados_ranking`, `seguranca_dados_visao_geral`, `seguranca_dados_equipes`, `seguranca_dados_fiscais`, `seguranca_dados_gestao`, `seguranca_dados_nao_conformidades` |
+| Painel de Segurança | `seguranca_painel_vistorias`, `seguranca_painel_pendencias_ativas`, `seguranca_painel_pendencias_aprovacao`, `seguranca_painel_pendencias_resolvidas` |
 | Relatórios | `engenharia_relatorios` |
 | Campo | `campo_minhas`, `campo_nova` |
 
@@ -1788,7 +1789,7 @@ Observação: imagens de referência dos itens ficam no `GET /checklists/:id` (`
 
 ### GET /inspections
 
-- Auth: JWT + uma das abas `painel_obras`, `painel_vistorias`, `painel_pendencias_ativas`, `painel_pendencias_aprovacao`, `painel_pendencias_resolvidas` ou `seguranca_dados_vistorias`
+- Auth: JWT + uma das abas `painel_obras`, `painel_vistorias`, `painel_pendencias_ativas`, `painel_pendencias_aprovacao`, `painel_pendencias_resolvidas`, `seguranca_painel_vistorias`, `seguranca_painel_pendencias_ativas`, `seguranca_painel_pendencias_aprovacao` ou `seguranca_painel_pendencias_resolvidas`
 - Query:
   - `periodFrom` (`YYYY-MM-DD`)
   - `periodTo` (`YYYY-MM-DD`)
@@ -1813,7 +1814,7 @@ Observação: imagens de referência dos itens ficam no `GET /checklists/:id` (`
 
 ### GET /inspections/export
 
-- Auth: igual à listagem: uma das abas `painel_obras`, `painel_vistorias`, `painel_pendencias_ativas`, `painel_pendencias_aprovacao`, `painel_pendencias_resolvidas` ou `seguranca_dados_vistorias`
+- Auth: igual à listagem: uma das abas `painel_obras`, `painel_vistorias`, `painel_pendencias_ativas`, `painel_pendencias_aprovacao`, `painel_pendencias_resolvidas`, `seguranca_painel_vistorias`, `seguranca_painel_pendencias_ativas`, `seguranca_painel_pendencias_aprovacao` ou `seguranca_painel_pendencias_resolvidas`
 - Query: os mesmos filtros de `GET /inspections` (`periodFrom`, `periodTo`, `module`, `modules` (CSV ou repetido), `inspectionScope`, `teamId`, `createdByUserId`, `contractId`, `status`, `osNumber`, `service`, `executionFrom`/`executionTo`, `inspectionFrom`/`inspectionTo`, `investmentWorkId`). `page` e `limit` são ignorados.
 - Query extra:
   - `layout` (`avaliacoes` | `pendencias`) — define nome do arquivo, aba e colunas. Default `avaliacoes`.

@@ -25,7 +25,13 @@ import { downloadBlob } from "@/utils/downloadBlob";
 import { MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Contract, InspectionListItem, Team } from "@/domain";
-import { AccessTab, InspectionStatus, ModuleType, UserRole, InspectionExcelLayout } from "@/domain/enums";
+import { InspectionStatus, ModuleType, UserRole, InspectionExcelLayout } from "@/domain/enums";
+import { QUALITY_INSPECTION_MODULES } from "@/domain/inspectionModules";
+import {
+  PendingSubTab,
+  PendingSubTabConfig,
+  QUALITY_PENDING_SUB_TABS,
+} from "@/pages/control-panel/pendingSubTabs";
 import { canSeeTab, resolveVisibleTab } from "@/domain/rules/access-area";
 import { appRepository } from "@/repositories/AppRepository";
 import { useAuthStore } from "@/stores/authStore";
@@ -45,41 +51,6 @@ import {
 } from "@/components/ui";
 
 const DEFAULT_LIMIT = 10;
-const MODULE_OPTIONS: ModuleType[] = [
-  ModuleType.CAMPO,
-  ModuleType.REMOTO,
-  ModuleType.POS_OBRA,
-  ModuleType.OBRAS_INVESTIMENTO,
-  ModuleType.SEGURANCA_TRABALHO,
-];
-
-type PendingSubTab = "ativas" | "aprovacao" | "resolvidas";
-
-const PENDING_SUB_TABS: ReadonlyArray<{
-  value: PendingSubTab;
-  label: string;
-  access: AccessTab;
-  status: InspectionStatus;
-}> = [
-  {
-    value: "ativas",
-    label: "Pendências ativas",
-    access: AccessTab.PAINEL_PENDENCIAS_ATIVAS,
-    status: InspectionStatus.PENDENTE_AJUSTE,
-  },
-  {
-    value: "aprovacao",
-    label: "Aguardando Aprovação",
-    access: AccessTab.PAINEL_PENDENCIAS_APROVACAO,
-    status: InspectionStatus.AGUARDANDO_APROVACAO,
-  },
-  {
-    value: "resolvidas",
-    label: "Resolvidas",
-    access: AccessTab.PAINEL_PENDENCIAS_RESOLVIDAS,
-    status: InspectionStatus.RESOLVIDA,
-  },
-];
 
 const PENDINGS_LIST_QUERY = {
   sub: "",
@@ -96,13 +67,22 @@ const PENDINGS_LIST_QUERY = {
   inspectionTo: "",
 };
 
-export const PendingsTab = (): JSX.Element => {
+type PendingsTabProps = {
+  moduleOptions?: readonly ModuleType[];
+  subTabs?: readonly PendingSubTabConfig[];
+};
+
+export const PendingsTab = ({
+  moduleOptions = QUALITY_INSPECTION_MODULES,
+  subTabs = QUALITY_PENDING_SUB_TABS,
+}: PendingsTabProps = {}): JSX.Element => {
   const navigate = useNavigate();
   const location = useLocation();
   const detailFrom = `${location.pathname}${location.search}`;
   const { user } = useAuthStore();
   const isAdmin = user?.role === UserRole.ADMIN;
-  const visibleSubTabs = PENDING_SUB_TABS.filter((sub) => canSeeTab(user, sub.access));
+  const visibleSubTabs = subTabs.filter((sub) => canSeeTab(user, sub.access));
+  const lockedModule = moduleOptions.length === 1 ? moduleOptions[0] : undefined;
   const availableContracts = user?.contracts ?? [];
   const [adminContracts, setAdminContracts] = useState<Array<Pick<Contract, "id" | "name">>>([]);
   const contractsForFilters = isAdmin ? adminContracts : availableContracts;
@@ -114,8 +94,10 @@ export const PendingsTab = (): JSX.Element => {
       visibleSubTabs.map((sub) => sub.value)
     ) ?? "ativas";
   const listStatus =
-    PENDING_SUB_TABS.find((sub) => sub.value === pendingTab)?.status ?? InspectionStatus.PENDENTE_AJUSTE;
-  const selectedModule = (values.module as ModuleType | "") || "";
+    subTabs.find((sub) => sub.value === pendingTab)?.status ?? InspectionStatus.PENDENTE_AJUSTE;
+  const requestedModule = (values.module as ModuleType | "") || "";
+  const selectedModule =
+    lockedModule ?? moduleOptions.find((module) => module === requestedModule) ?? "";
   const selectedContractId = values.contractId;
   const selectedTeamId = values.teamId;
   const osNumber = values.osNumber;
@@ -175,8 +157,18 @@ export const PendingsTab = (): JSX.Element => {
     [teamOptions, selectedTeamId]
   );
 
+  useEffect(() => {
+    if (lockedModule) {
+      if (requestedModule) setValues({ module: "" });
+      return;
+    }
+    if (requestedModule && !moduleOptions.some((module) => module === requestedModule)) {
+      setValues({ module: "", page: "1" });
+    }
+  }, [lockedModule, moduleOptions, requestedModule, setValues]);
+
   const hasActiveFilters = Boolean(
-    selectedModule ||
+    (!lockedModule && selectedModule) ||
       selectedContractId ||
       selectedTeamId ||
       osNumber.trim() ||
@@ -192,6 +184,7 @@ export const PendingsTab = (): JSX.Element => {
     const res = await appRepository.getInspections({
       status: listStatus,
       module: selectedModule || undefined,
+      modules: selectedModule ? undefined : [...moduleOptions],
       contractId: selectedContractId || undefined,
       teamId: selectedTeamId || undefined,
       osNumber: osNumber.trim() || undefined,
@@ -209,6 +202,7 @@ export const PendingsTab = (): JSX.Element => {
   }, [
     listStatus,
     selectedModule,
+    moduleOptions,
     selectedContractId,
     selectedTeamId,
     osNumber,
@@ -223,6 +217,7 @@ export const PendingsTab = (): JSX.Element => {
     const { blob, filename } = await appRepository.exportInspectionsExcel({
       status: listStatus,
       module: selectedModule || undefined,
+      modules: selectedModule ? undefined : [...moduleOptions],
       contractId: selectedContractId || undefined,
       teamId: selectedTeamId || undefined,
       osNumber: osNumber.trim() || undefined,
@@ -405,25 +400,27 @@ export const PendingsTab = (): JSX.Element => {
           }}
           sx={{ minWidth: 220 }}
         />
-        <FormControl size="small" sx={{ minWidth: 200 }}>
-          <InputLabel>Módulo</InputLabel>
-          <Select
-            value={selectedModule}
-            label="Módulo"
-            onChange={(event) => {
-              setFilter("module", event.target.value as ModuleType | "");
-            }}
-          >
-            <MenuItem value="">
-              <em>Todos os módulos</em>
-            </MenuItem>
-            {MODULE_OPTIONS.map((module) => (
-              <MenuItem key={module} value={module}>
-                {getModuleLabel(module)}
+        {!lockedModule && (
+          <FormControl size="small" sx={{ minWidth: 200 }}>
+            <InputLabel>Módulo</InputLabel>
+            <Select
+              value={selectedModule}
+              label="Módulo"
+              onChange={(event) => {
+                setFilter("module", event.target.value as ModuleType | "");
+              }}
+            >
+              <MenuItem value="">
+                <em>Todos os módulos</em>
               </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+              {moduleOptions.map((module) => (
+                <MenuItem key={module} value={module}>
+                  {getModuleLabel(module)}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        )}
         <MonthFilter
           label="Execução"
           allowEmpty
@@ -476,7 +473,7 @@ export const PendingsTab = (): JSX.Element => {
       )}
 
       <SectionTable
-        title={PENDING_SUB_TABS.find((sub) => sub.value === pendingTab)?.label ?? "Pendências ativas"}
+        title={subTabs.find((sub) => sub.value === pendingTab)?.label ?? "Pendências ativas"}
       >
         <Table>
           <TableHead>

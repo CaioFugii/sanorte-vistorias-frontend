@@ -1,12 +1,11 @@
 import { ModuleType } from "@/domain/enums";
+import { SAFETY_INSPECTION_MODULES } from "@/domain/inspectionModules";
 import { InspectionsPage } from "./InspectionsPage";
-
-const SAFETY_MODULE_OPTIONS = [ModuleType.SEGURANCA_TRABALHO];
 
 export function SafetyInspectionsPage(): JSX.Element {
   return (
     <InspectionsPage
-      moduleOptions={SAFETY_MODULE_OPTIONS}
+      moduleOptions={SAFETY_INSPECTION_MODULES}
       defaultModule={ModuleType.SEGURANCA_TRABALHO}
     />
   );

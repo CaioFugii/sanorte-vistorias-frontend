@@ -38,11 +38,14 @@ export enum AccessTab {
   PAINEL_PENDENCIAS_RESOLVIDAS = "painel_pendencias_resolvidas",
   SEGURANCA_DADOS_RANKING = "seguranca_dados_ranking",
   SEGURANCA_DADOS_VISAO_GERAL = "seguranca_dados_visao_geral",
-  SEGURANCA_DADOS_VISTORIAS = "seguranca_dados_vistorias",
   SEGURANCA_DADOS_EQUIPES = "seguranca_dados_equipes",
   SEGURANCA_DADOS_FISCAIS = "seguranca_dados_fiscais",
   SEGURANCA_DADOS_GESTAO = "seguranca_dados_gestao",
   SEGURANCA_DADOS_NAO_CONFORMIDADES = "seguranca_dados_nao_conformidades",
+  SEGURANCA_PAINEL_VISTORIAS = "seguranca_painel_vistorias",
+  SEGURANCA_PAINEL_PENDENCIAS_ATIVAS = "seguranca_painel_pendencias_ativas",
+  SEGURANCA_PAINEL_PENDENCIAS_APROVACAO = "seguranca_painel_pendencias_aprovacao",
+  SEGURANCA_PAINEL_PENDENCIAS_RESOLVIDAS = "seguranca_painel_pendencias_resolvidas",
   ENGENHARIA_RELATORIOS = "engenharia_relatorios",
   CAMPO_MINHAS = "campo_minhas",
   CAMPO_NOVA = "campo_nova",
@@ -88,11 +91,21 @@ export const PAINEL_TABS: readonly AccessTab[] = [
 export const SEGURANCA_DADOS_TABS: readonly AccessTab[] = [
   AccessTab.SEGURANCA_DADOS_RANKING,
   AccessTab.SEGURANCA_DADOS_VISAO_GERAL,
-  AccessTab.SEGURANCA_DADOS_VISTORIAS,
   AccessTab.SEGURANCA_DADOS_EQUIPES,
   AccessTab.SEGURANCA_DADOS_FISCAIS,
   AccessTab.SEGURANCA_DADOS_GESTAO,
   AccessTab.SEGURANCA_DADOS_NAO_CONFORMIDADES,
+];
+
+export const SEGURANCA_PENDENCIAS_TABS: readonly AccessTab[] = [
+  AccessTab.SEGURANCA_PAINEL_PENDENCIAS_ATIVAS,
+  AccessTab.SEGURANCA_PAINEL_PENDENCIAS_APROVACAO,
+  AccessTab.SEGURANCA_PAINEL_PENDENCIAS_RESOLVIDAS,
+];
+
+export const SEGURANCA_PAINEL_TABS: readonly AccessTab[] = [
+  AccessTab.SEGURANCA_PAINEL_VISTORIAS,
+  ...SEGURANCA_PENDENCIAS_TABS,
 ];
 
 export const ACCESS_TABS_IN_ORDER: readonly AccessTab[] = [
@@ -100,6 +113,7 @@ export const ACCESS_TABS_IN_ORDER: readonly AccessTab[] = [
   ...QUALIDADE_DADOS_TABS,
   ...PAINEL_TABS,
   ...SEGURANCA_DADOS_TABS,
+  ...SEGURANCA_PAINEL_TABS,
   AccessTab.ENGENHARIA_RELATORIOS,
   AccessTab.CAMPO_MINHAS,
   AccessTab.CAMPO_NOVA,

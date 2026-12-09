@@ -23,6 +23,7 @@ import {
   ReportFormPage,
   ReportTypesPage,
   SafetyAnalyticsPage,
+  SafetyControlPanelPage,
   SectorsPage,
   ServiceOrdersPage,
   ToDoPage,
@@ -36,6 +37,7 @@ import {
   PENDENCIAS_TABS,
   QUALIDADE_DADOS_TABS,
   SEGURANCA_DADOS_TABS,
+  SEGURANCA_PAINEL_TABS,
   UserRole,
 } from "@/domain/enums";
 import { INSPECTION_DETAIL_TABS } from "@/domain/rules/access-area";
@@ -74,6 +76,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireAnyTab tabs={SEGURANCA_DADOS_TABS}>
             <SafetyAnalyticsPage />
+          </RequireAnyTab>
+        ),
+      },
+      {
+        path: "/safety/panel",
+        element: (
+          <RequireAnyTab tabs={SEGURANCA_PAINEL_TABS}>
+            <SafetyControlPanelPage />
           </RequireAnyTab>
         ),
       },
@@ -206,8 +216,8 @@ export const router = createBrowserRouter([
       {
         path: "/safety/inspections",
         element: (
-          <RequireAnyTab tabs={[AccessTab.SEGURANCA_DADOS_VISTORIAS]}>
-            <Navigate to="/safety/analytics?tab=vistorias" replace />
+          <RequireAnyTab tabs={[AccessTab.SEGURANCA_PAINEL_VISTORIAS]}>
+            <Navigate to="/safety/panel" replace />
           </RequireAnyTab>
         ),
       },

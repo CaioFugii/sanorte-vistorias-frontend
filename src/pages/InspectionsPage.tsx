@@ -100,7 +100,7 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
 }
 
 interface InspectionsPageProps {
-  moduleOptions?: ModuleType[];
+  moduleOptions?: readonly ModuleType[];
   defaultModule?: ModuleType;
   hideHeader?: boolean;
   embedded?: boolean;
@@ -362,7 +362,7 @@ export const InspectionsPage = ({
           module: selectedModule || undefined,
           modules:
             !selectedModule && moduleOptions && moduleOptions.length > 0
-              ? availableModules
+              ? [...availableModules]
               : undefined,
           contractId: effectiveContractId,
           teamId: embedded ? selectedTeamId || undefined : undefined,
@@ -469,7 +469,7 @@ export const InspectionsPage = ({
     osNumber: osNumberFilter,
     module: selectedModule || undefined,
     modules:
-      !selectedModule && availableModules.length > 0 ? availableModules : undefined,
+      !selectedModule && availableModules.length > 0 ? [...availableModules] : undefined,
     contractId: effectiveContractId,
     teamId: embedded ? selectedTeamId || undefined : undefined,
     createdByUserId: embedded ? selectedFiscalId || undefined : undefined,
@@ -718,7 +718,7 @@ export const InspectionsPage = ({
           }}
           sx={{ minWidth: 280 }}
         />
-        {!isFiscal && (
+        {!isFiscal && availableModules.length > 1 && (
           <FormControl size="small" sx={{ minWidth: 240 }}>
             <InputLabel id="inspection-module-label" shrink>
               Módulo

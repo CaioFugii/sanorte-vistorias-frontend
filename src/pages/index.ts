@@ -2,6 +2,7 @@ export { LoginPage } from './LoginPage';
 export { DashboardPage } from './DashboardPage';
 export { QualityAnalyticsPage } from './QualityAnalyticsPage';
 export { SafetyAnalyticsPage } from './SafetyAnalyticsPage';
+export { SafetyControlPanelPage } from './SafetyControlPanelPage';
 export { TeamsPage } from './TeamsPage';
 export { FieldHierarchyPage } from './FieldHierarchyPage';
 export { ForemenPage } from './ForemenPage';

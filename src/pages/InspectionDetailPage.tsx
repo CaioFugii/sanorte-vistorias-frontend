@@ -240,7 +240,8 @@ export const InspectionDetailPage = (): JSX.Element => {
         inspection.module === ModuleType.OBRAS_INVESTIMENTO));
   const canResolveInspection = Boolean(canLaunchResolution && allResolved);
   const canReviewResolution =
-    inspection?.status === InspectionStatus.AGUARDANDO_APROVACAO && canReviewResolutionRule(user);
+    inspection?.status === InspectionStatus.AGUARDANDO_APROVACAO &&
+    canReviewResolutionRule(user, inspection);
   const editTarget = inspectionEditTarget(user, inspection);
   const canEditEvaluationModule =
     inspection?.module === ModuleType.OBRAS_INVESTIMENTO &&
