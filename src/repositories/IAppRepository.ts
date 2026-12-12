@@ -8,6 +8,7 @@ import {
   Collaborator,
   Contract,
   DashboardOverview,
+  PerformanceRanking,
   Evidence,
   Coordinator,
   FieldSupervisor,
@@ -503,6 +504,10 @@ export interface IAppRepository {
     to: string;
     contractId?: string;
   }): Promise<DashboardOverview>;
+  getPerformanceRanking(params: {
+    month: string;
+    contractId?: string;
+  }): Promise<PerformanceRanking>;
   getDashboardQualitySummary(params?: {
     from?: string;
     to?: string;

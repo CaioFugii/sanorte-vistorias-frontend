@@ -387,6 +387,8 @@ export interface InspectionListItem {
   pendingItemsPreview?: string[];
   resolutionRejectionReason?: string | null;
   resolutionSubmittedByUserId?: string | null;
+  /** Envio vigente da resolução. Permanece em Resolvidas; some na reprovação. */
+  resolutionSubmittedAt?: string | null;
   finalizedAt?: string | null;
   createdAt: string;
   /** API pode retornar payload enxuto da OS nas listagens. */
@@ -574,6 +576,46 @@ export interface DashboardOverview {
   to: string;
   quality: DashboardOverviewModule;
   safetyWork: DashboardOverviewModule;
+}
+
+export interface PerformanceRankingQuality {
+  remote: number | null;
+  field: number | null;
+  postWork: number | null;
+}
+
+export interface PerformanceRankingSafety {
+  field: number | null;
+  worksite: number | null;
+}
+
+export interface PerformanceRankingContract {
+  position: number;
+  contractId: string;
+  contractName: string;
+  quality: PerformanceRankingQuality;
+  safety: PerformanceRankingSafety;
+  it: number;
+}
+
+export interface PerformanceRankingPerson {
+  position: number;
+  id: string;
+  name: string;
+  contractId: string;
+  contractName: string;
+  quality: number | null;
+  safety: number | null;
+  average: number;
+}
+
+export interface PerformanceRanking {
+  month: string;
+  contractId: string | null;
+  contracts: PerformanceRankingContract[];
+  coordinators: PerformanceRankingPerson[];
+  supervisors: PerformanceRankingPerson[];
+  foremen: PerformanceRankingPerson[];
 }
 
 export interface ReportTypeField {

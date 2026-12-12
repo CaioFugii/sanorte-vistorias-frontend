@@ -67,7 +67,7 @@ interface MenuGroup {
 }
 
 const menuBlueprint: Array<MenuGroup & { screen?: AccessScreen }> = [
-    { label: "Gestão", icon: <Dashboard fontSize="small" />, path: "/dashboard", screen: "gestao" },
+    { label: "Ranking Geral", icon: <Dashboard fontSize="small" />, path: "/dashboard", screen: "gestao" },
     {
       label: "Qualidade",
       icon: <Checklist fontSize="small" />,

@@ -41,7 +41,7 @@ Authorization: Bearer <token>
   - consulta de formulário para renderização no frontend (sem persistência)
 - Sync offline: `POST /sync/inspections`
 - Upload genérico: `POST /uploads`, `DELETE /uploads/:publicId`
-- Dashboards: `GET /dashboards/overview`, `GET /dashboards/summary`, `GET /dashboards/quality/summary`, `GET /dashboards/safety-work/summary`, `GET /dashboards/ranking/teams`, `GET /dashboards/ranking/teams/export`, `GET /dashboards/ranking/teams/safety-work`, `GET /dashboards/teams/:teamId`, `GET /dashboards/quality-by-service`, `GET /dashboards/current-month-by-service`, `GET /dashboards/safety-work/low-score-collaborators`, `GET /dashboards/quality/inspectors-production`, `GET /dashboards/safety-work/inspectors-production`, `GET /dashboards/quality/field-supervisors-ranking`, `GET /dashboards/quality/coordinators-ranking`, `GET /dashboards/quality/foremen-ranking`, `GET /dashboards/safety-work/foremen-ranking`, `GET /dashboards/safety-work/field-supervisors-ranking`, `GET /dashboards/safety-work/coordinators-ranking`, `GET /dashboards/team-performance-by-teams`, `GET /dashboards/non-conformities/by-checklist`, `GET /dashboards/non-conformities/by-team` (inclui aliases `quality/*` e `safety-work/*`; ver `Dashboards`)
+- Dashboards: `GET /dashboards/overview`, `GET /dashboards/performance-ranking`, `GET /dashboards/summary`, `GET /dashboards/quality/summary`, `GET /dashboards/safety-work/summary`, `GET /dashboards/ranking/teams`, `GET /dashboards/ranking/teams/export`, `GET /dashboards/ranking/teams/safety-work`, `GET /dashboards/teams/:teamId`, `GET /dashboards/quality-by-service`, `GET /dashboards/current-month-by-service`, `GET /dashboards/safety-work/low-score-collaborators`, `GET /dashboards/quality/inspectors-production`, `GET /dashboards/safety-work/inspectors-production`, `GET /dashboards/quality/field-supervisors-ranking`, `GET /dashboards/quality/coordinators-ranking`, `GET /dashboards/quality/foremen-ranking`, `GET /dashboards/safety-work/foremen-ranking`, `GET /dashboards/safety-work/field-supervisors-ranking`, `GET /dashboards/safety-work/coordinators-ranking`, `GET /dashboards/team-performance-by-teams`, `GET /dashboards/non-conformities/by-checklist`, `GET /dashboards/non-conformities/by-team` (inclui aliases `quality/*` e `safety-work/*`; ver `Dashboards`)
 
 ### Regras críticas que impactam UI
 
@@ -1829,7 +1829,7 @@ Observação: imagens de referência dos itens ficam no `GET /checklists/:id` (`
   - se `status=RASCUNHO`, retorna planilha só com cabeçalho
   - máximo de **5000** linhas; acima disso retorna `400` pedindo para refinar os filtros
 - Colunas `avaliacoes`: Módulo, Fiscal, OS / Obra, Contrato, Descrição, Serviço, Data de execução, Equipe, Endereço, Status, Percentual, Data da vistoria, NC 1–8. A data de execução usa a OS quando existe e, sem OS, a data da obra (`dd/mm/aaaa`)
-- Colunas `pendencias`: Módulo, OS / Obra, Descrição do serviço, Serviço, Data de execução, Localização, Equipe, Status, Percentual, Data da vistoria, NC 1–8. Sem coluna Contrato; a data de execução continua só a da OS
+- Colunas `pendencias`: Módulo, OS / Obra, Descrição do serviço, Serviço, Data de execução, Localização, Equipe, Status, Percentual, Data da vistoria, Data de resolução, NC 1–8. Sem coluna Contrato; a data de execução continua só a da OS. Data de resolução é o envio vigente (`resolutionSubmittedAt`)
 
 Contrato por item (`InspectionListDTO`):
 
@@ -1864,7 +1864,9 @@ Contrato por item (`InspectionListDTO`):
     "Extintor vencido",
     "Sinalização de saída ausente",
     "Quadro elétrico sem identificação"
-  ]
+  ],
+  "resolutionRejectionReason": null,
+  "resolutionSubmittedAt": "2026-11-19T12:00:00.000Z"
 }
 ```
 
@@ -1879,6 +1881,11 @@ Campos opcionais de pendências de ajuste na listagem:
   - usa ordem estável por criação do item (`inspection_items.createdAt ASC`);
   - fallback de texto: `title` -> `description` -> `"Item sem descrição"`;
   - quando não houver pendências, retorna `[]`.
+- `resolutionSubmittedAt`:
+  - data do envio vigente da resolução para aprovação;
+  - permanece quando a resolução é aprovada (`RESOLVIDA`);
+  - volta a `null` na reprovação, e o próximo envio grava a data nova;
+  - `null` quando a vistoria ainda não teve resolução enviada.
 
 ### GET /inspections/mine
 
@@ -2677,6 +2684,54 @@ Response 200:
       { "month": "2026-06", "averagePercent": 99.0, "inspectionsCount": 356 }
     ]
   }
+}
+```
+
+### GET /dashboards/performance-ranking
+
+- Auth: JWT
+- Quem chama: aba Gestão (`gestao`). Não depende das abas de Dados.
+- Query:
+  - `month` (`YYYY-MM`) **obrigatório**
+  - `contractId` (`uuid`) opcional
+- Mês ou UUID inválido: 400. Sem a aba: 403. Contrato fora do escopo: listas vazias.
+- Sem paginação. `null` é N/A. Percentuais são inteiros.
+- O mês é o dia em `America/Sao_Paulo` de `finalizedAt`. Rascunho fica de fora. Vistoria sem equipe entra no contrato e não entra na hierarquia.
+- Qualidade: Remoto e Campo são a nota. Pós-obra é a % aprovação. Obra de Investimento entra em Campo ou Pós-obra pelo `evaluationModule`.
+- Segurança Campo: média dos checklists que não são `Vistoria de Canteiro`. Canteiro: nota da última vistoria desse checklist no mês.
+- IT: média inteira dos módulos não nulos. Hierarquia: uma linha por pessoa e contrato, média entre o bloco de Qualidade e o de Segurança.
+- `GET /dashboards/overview` não muda.
+
+Response 200:
+
+```json
+{
+  "month": "2026-12",
+  "contractId": null,
+  "contracts": [
+    {
+      "position": 1,
+      "contractId": "uuid",
+      "contractName": "São Vicente",
+      "quality": { "remote": null, "field": 87, "postWork": 49 },
+      "safety": { "field": 92, "worksite": 85 },
+      "it": 78
+    }
+  ],
+  "coordinators": [
+    {
+      "position": 1,
+      "id": "uuid",
+      "name": "Gabriel",
+      "contractId": "uuid",
+      "contractName": "Litoral Norte",
+      "quality": 90,
+      "safety": 70,
+      "average": 80
+    }
+  ],
+  "supervisors": [],
+  "foremen": []
 }
 ```
 

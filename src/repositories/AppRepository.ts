@@ -11,6 +11,7 @@ import {
   Contract,
   Coordinator,
   DashboardOverview,
+  PerformanceRanking,
   FieldSupervisor,
   Foreman,
   Evidence,
@@ -95,6 +96,7 @@ function normalizeInspectionListItem(
     pendingItemsPreview: inspection.pendingItemsPreview,
     resolutionRejectionReason: inspection.resolutionRejectionReason ?? null,
     resolutionSubmittedByUserId: inspection.resolutionSubmittedByUserId ?? null,
+    resolutionSubmittedAt: inspection.resolutionSubmittedAt ?? null,
     finalizedAt: inspection.finalizedAt,
     createdAt: inspection.createdAt ?? "",
     serviceOrder: inspection.serviceOrder ?? null,
@@ -869,6 +871,13 @@ export class AppRepository implements IAppRepository {
     contractId?: string;
   }): Promise<DashboardOverview> {
     return this.apiRepository.getDashboardOverview(params);
+  }
+
+  async getPerformanceRanking(params: {
+    month: string;
+    contractId?: string;
+  }): Promise<PerformanceRanking> {
+    return this.apiRepository.getPerformanceRanking(params);
   }
 
   async getDashboardQualitySummary(params?: {

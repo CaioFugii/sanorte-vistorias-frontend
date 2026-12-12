@@ -10,6 +10,7 @@ import {
   Contract,
   Coordinator,
   DashboardOverview,
+  PerformanceRanking,
   FieldSupervisor,
   Foreman,
   InvestmentWork,
@@ -1267,6 +1268,16 @@ export class ApiRepository {
     contractId?: string;
   }): Promise<DashboardOverview> {
     const response = await apiClient.get<DashboardOverview>("/dashboards/overview", { params });
+    return response.data;
+  }
+
+  async getPerformanceRanking(params: {
+    month: string;
+    contractId?: string;
+  }): Promise<PerformanceRanking> {
+    const response = await apiClient.get<PerformanceRanking>("/dashboards/performance-ranking", {
+      params,
+    });
     return response.data;
   }
 

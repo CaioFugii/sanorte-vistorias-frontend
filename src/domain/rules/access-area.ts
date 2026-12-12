@@ -64,7 +64,7 @@ const SCREENS_IN_ORDER: readonly AccessScreen[] = [
 const CAMPO_TABS: readonly AccessTab[] = [AccessTab.CAMPO_MINHAS, AccessTab.CAMPO_NOVA];
 
 export const ACCESS_TAB_LABELS: Record<AccessTab, string> = {
-  [AccessTab.GESTAO]: "Gestão",
+  [AccessTab.GESTAO]: "Ranking Geral",
   [AccessTab.QUALIDADE_DADOS_RANKING]: "Ranking",
   [AccessTab.QUALIDADE_DADOS_VISAO_GERAL]: "Visão Geral",
   [AccessTab.QUALIDADE_DADOS_SERVICOS]: "Serviços",
@@ -116,7 +116,7 @@ export function actionsOfTab(tab: AccessTab): AccessAction[] {
 export type AccessCatalogScreen = { label: string; tabs: readonly AccessTab[] };
 
 export const ACCESS_CATALOG: Array<{ label: string; screens: AccessCatalogScreen[] }> = [
-  { label: "Gestão", screens: [{ label: "Gestão", tabs: SCREEN_TABS.gestao }] },
+  { label: "Ranking Geral", screens: [{ label: "Ranking Geral", tabs: SCREEN_TABS.gestao }] },
   {
     label: "Qualidade",
     screens: [
