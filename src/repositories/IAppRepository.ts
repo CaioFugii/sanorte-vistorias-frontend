@@ -1166,6 +1166,11 @@ export interface IAppRepository {
   getInspectionPdf(inspectionId: string): Promise<Blob>;
   getInspectionEvidenceFile(inspectionId: string, evidenceId: string): Promise<Blob>;
 
+  updateResolutionPhotos(
+    inspectionServerId: string,
+    photos: string[]
+  ): Promise<Inspection>;
+
   resolvePendingInspection(
     externalId: string,
     options: {

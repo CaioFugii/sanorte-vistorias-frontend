@@ -443,6 +443,8 @@ export interface Inspection extends InspectionListItem {
   resolutionRejectedAt?: string | null;
   resolutionRejectedByUserId?: string | null;
   resolutionRejectedBy?: { name: string } | null;
+  /** Até 3 fotos gerais lançadas na resolução da pendência. */
+  resolutionGeneralPhotoPaths?: string[];
   /** Itens (resposta enxuta sem `checklistItem` aninhado — usar checklist em cache). */
   items?: InspectionItem[];
   evidences?: Evidence[];

@@ -33,6 +33,7 @@ import { appRepository } from '@/repositories/AppRepository';
 import { StatusChip } from '@/components/StatusChip';
 import { PercentBadge } from '@/components/PercentBadge';
 import { PhotoUploader } from '@/components/PhotoUploader';
+import { MAX_RESOLUTION_GENERAL_PHOTOS } from '@/domain/photoLimits';
 import type { PhotoFile } from '@/utils/photoFile';
 import { getInvestmentWorkEvaluationModuleLabel, getModuleLabel } from '@/utils/moduleLabel';
 import { generateInspectionPdf } from '@/utils/inspectionPdf';
@@ -194,6 +195,7 @@ export const InspectionDetailPage = (): JSX.Element => {
   const [resolutionNotes, setResolutionNotes] = useState('');
   const [resolutionEvidence, setResolutionEvidence] = useState<PhotoFile[]>([]);
   const [resolving, setResolving] = useState(false);
+  const [savingSurroundings, setSavingSurroundings] = useState(false);
   const [resolveError, setResolveError] = useState<string | null>(null);
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
@@ -331,6 +333,51 @@ export const InspectionDetailPage = (): JSX.Element => {
       setResolveError(e instanceof Error ? e.message : 'Erro ao resolver item.');
     } finally {
       setResolving(false);
+    }
+  };
+
+  const surroundingPhotos: PhotoFile[] = (inspection?.resolutionGeneralPhotoPaths ?? []).map(
+    (url, index) => ({
+      id: url,
+      url,
+      fileName: `Fotos gerais ${index + 1}`,
+      mimeType: 'image/jpeg',
+    }),
+  );
+
+  const uploadSurroundingPhoto = async (file: File) => {
+    const result = await appRepository.uploadToCloudinary(file, 'quality/evidences');
+    return result;
+  };
+
+  const handleSurroundingPhotosChange = async (photos: PhotoFile[]) => {
+    if (!inspection?.serverId) return;
+    setSavingSurroundings(true);
+    try {
+      const urls: string[] = [];
+      for (const photo of photos.slice(0, MAX_RESOLUTION_GENERAL_PHOTOS)) {
+        if (photo.url) {
+          urls.push(photo.url);
+          continue;
+        }
+        if (!photo.dataUrl) continue;
+        const file = await dataUrlToFile(
+          photo.dataUrl,
+          photo.fileName || 'foto-geral.jpg',
+          photo.mimeType || 'image/jpeg',
+        );
+        const prepared = await prepareImageForUpload(file, {
+          maxBytes: PREPARE_IMAGE_MAX_BYTES_UPLOADS,
+        });
+        const uploaded = await appRepository.uploadToCloudinary(prepared, 'quality/evidences');
+        urls.push(uploaded.url);
+      }
+      const updated = await appRepository.updateResolutionPhotos(inspection.serverId, urls);
+      setInspection(updated);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Não foi possível salvar as fotos gerais.');
+    } finally {
+      setSavingSurroundings(false);
     }
   };
 
@@ -822,14 +869,20 @@ export const InspectionDetailPage = (): JSX.Element => {
         const orphanItemEntries = itemEvidences
           .filter((ev) => ev.inspectionItemId && !itemIds.has(ev.inspectionItemId))
           .map(toEvidenceThumb);
-        const resolutionEntries =
-          items
+        const resolutionEntries = [
+          ...items
             .filter((item) => item.resolutionEvidencePath)
             .map((item) => ({
               key: `${item.id}-resolution`,
               src: item.resolutionEvidencePath!,
               label: `Resolução: ${getItemTitle(item)}`,
-            }));
+            })),
+          ...(inspection.resolutionGeneralPhotoPaths ?? []).map((src, index) => ({
+            key: `general-resolution-${index}`,
+            src,
+            label: `Fotos gerais ${index + 1}`,
+          })),
+        ];
         const hasAnyEvidence =
           generalEntries.length > 0 ||
           checklistGroups.length > 0 ||
@@ -1035,6 +1088,30 @@ export const InspectionDetailPage = (): JSX.Element => {
               );
             })}
           </Box>
+          {(canLaunchResolution || surroundingPhotos.length > 0) && (
+            <Box sx={{ mt: 2 }}>
+              <Typography variant="subtitle2" gutterBottom>
+                Fotos gerais
+              </Typography>
+              {canLaunchResolution ? (
+                <PhotoUploader
+                  photos={surroundingPhotos}
+                  onChange={handleSurroundingPhotosChange}
+                  onUpload={uploadSurroundingPhoto}
+                  maxPhotos={MAX_RESOLUTION_GENERAL_PHOTOS}
+                  disabled={savingSurroundings}
+                />
+              ) : (
+                <EvidenceThumbList
+                  entries={surroundingPhotos.map((photo, index) => ({
+                    key: photo.id,
+                    src: photo.url ?? "",
+                    label: `Fotos gerais ${index + 1}`,
+                  }))}
+                />
+              )}
+            </Box>
+          )}
           {canResolveInspection && (
             <Box sx={{ mt: 2 }}>
               <Button

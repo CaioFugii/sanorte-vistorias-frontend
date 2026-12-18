@@ -499,11 +499,14 @@ function extractEvidenceSections(inspection: Inspection): PdfPhotoSection[] {
     sections.push({ heading: "Fotos do checklist", groups: checklistGroups });
   }
 
-  const resolutionEntries = items
-    .map((item) =>
+  const resolutionEntries = [
+    ...items.map((item) =>
       toPhotoEntry(item.resolutionEvidencePath, `Resolucao: ${getChecklistItemTitle(item)}`),
-    )
-    .filter((entry): entry is PdfPhotoEntry => entry !== null);
+    ),
+    ...(inspection.resolutionGeneralPhotoPaths ?? []).map((src, index) =>
+      toPhotoEntry(src, `Fotos gerais ${index + 1}`),
+    ),
+  ].filter((entry): entry is PdfPhotoEntry => entry !== null);
   if (resolutionEntries.length > 0) {
     sections.push({ heading: "Resolucao de pendencias", groups: [{ entries: resolutionEntries }] });
   }

@@ -1759,6 +1759,13 @@ export class AppRepository implements IAppRepository {
     });
   }
 
+  async updateResolutionPhotos(
+    inspectionServerId: string,
+    photos: string[]
+  ): Promise<Inspection> {
+    return this.apiRepository.updateResolutionPhotos(inspectionServerId, photos);
+  }
+
   async resolvePendingInspection(
     externalId: string,
     options: {

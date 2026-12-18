@@ -1217,6 +1217,14 @@ export class ApiRepository {
     return response.data;
   }
 
+  async updateResolutionPhotos(inspectionId: string, photos: string[]): Promise<Inspection> {
+    const response = await apiClient.put<Inspection>(
+      `/inspections/${inspectionId}/resolution-photos`,
+      { photos }
+    );
+    return response.data;
+  }
+
   async resolveInspection(
     id: string,
     body: { resolutionNotes?: string; resolutionEvidence?: string }
