@@ -35,7 +35,7 @@ Authorization: Bearer <token>
   - criação/lista/detalhe: `POST /inspections`, `GET /inspections`, `GET /inspections/export`, `GET /inspections/mine`, `GET /inspections/:id`
   - edição: `PUT /inspections/:id`, `POST /inspections/bulk-team` (ADMIN), `PUT /inspections/:id/items`, `DELETE /inspections/:id`
   - anexos e assinatura: `POST /inspections/:id/evidences/presign`, `POST /inspections/:id/evidences/from-storage`, `POST /inspections/:id/evidences`, `GET /inspections/:id/evidences/:evidenceId/file`, `DELETE /inspections/:id/evidences/:evidenceId`, `POST /inspections/:id/signature`
-  - transições: `POST /inspections/:id/paralyze`, `POST /inspections/:id/finalize`, `POST /inspections/:id/items/:itemId/resolve`, `POST /inspections/:id/resolve`
+  - transições: `POST /inspections/:id/paralyze`, `POST /inspections/:id/finalize`, `POST /inspections/:id/items/:itemId/resolve`, `PUT /inspections/:id/resolution-photos`, `POST /inspections/:id/resolve`
 - Relatórios dinâmicos:
   - tipos e schema: `GET /reports/types`, `GET /reports/types/:code/fields`
   - consulta de formulário para renderização no frontend (sem persistência)
@@ -136,7 +136,7 @@ Authorization: Bearer <token>
 - `GET /collaborators`: filtros por `name` (busca parcial), `sectorId` e `contractId`.
 - `GET /teams`: filtros por `name` (busca parcial), `contractId` e `sectorId`.
 - `GET /checklists`: filtros por `module`, `inspectionScope`, `active`, `sectorId`. Listagem **não** inclui `items`/`sections` (só `sectionCount`/`itemCount`); o grafo completo fica em `GET /checklists/:id`.
-- `GET /inspections`: filtros por `periodFrom`, `periodTo`, `module`, `teamId`, `createdByUserId` (fiscal responsável), `contractId`, `status`, `osNumber` (busca parcial por número da OS, mínimo 3 caracteres), `service` (busca parcial em `serviceOrder.resultado`, mínimo 3 caracteres), `executionFrom`/`executionTo` (data local de `fimExecucao` da OS ou, se a vistoria não tem OS, `expectedEndDate` da obra), `inspectionFrom`/`inspectionTo` (data local de `finalizedAt`); regra de ocultar rascunho para GESTOR/SUPERVISOR/ADMIN. O item traz `contract` e `investmentWork.origin` / `executionDate`.
+- `GET /inspections`: filtros por `periodFrom`, `periodTo`, `module`, `teamId`, `createdByUserId` (fiscal responsável), `contractId`, `status`, `osNumber` (busca parcial por número da OS, mínimo 3 caracteres), `service` (busca parcial em `serviceOrder.resultado`, mínimo 3 caracteres), `executionFrom`/`executionTo` (data local de `fimExecucao` da OS ou, se a vistoria não tem OS, `expectedEndDate` da obra), `inspectionFrom`/`inspectionTo` (data local de `finalizedAt` ou de `updatedAt`; a vistoria entra se uma das duas cair no período). Ordenação por `updatedAt` descendente, então uma atualização sobe para o topo. Notas e painéis continuam na data de finalização. Regra de ocultar rascunho para GESTOR/SUPERVISOR/ADMIN. O item traz `contract` e `investmentWork.origin` / `executionDate`.
 - `GET /inspections/export`: mesmos filtros de `GET /inspections` (sem paginação) + `layout` (`avaliacoes` | `pendencias`) e `modules` (lista CSV); resposta binária `.xlsx`.
 - `GET /inspections/mine`: filtros por `page`, `limit` (máximo 100) e `osNumber` (busca parcial por número da OS, mínimo 3 caracteres).
 
@@ -1803,10 +1803,11 @@ Observação: imagens de referência dos itens ficam no `GET /checklists/:id` (`
   - `osNumber` (busca parcial por número da OS; ex.: `?osNumber=OS-001`)
   - `service` (busca parcial pelo serviço da OS, coluna `resultado`; ex.: `?service=REPOSIÇÃO`)
   - `executionFrom` / `executionTo` (`YYYY-MM-DD`, data local `America/Sao_Paulo`). Usa `serviceOrder.fimExecucao` quando a vistoria tem OS; sem OS, usa `expectedEndDate` da obra (`COALESCE`)
-  - `inspectionFrom` / `inspectionTo` (`YYYY-MM-DD`, data local `America/Sao_Paulo` de `inspection.finalizedAt`)
+  - `inspectionFrom` / `inspectionTo` (`YYYY-MM-DD`, data local `America/Sao_Paulo`). A vistoria entra se `finalizedAt` ou `updatedAt` cair no período. As duas datas são avaliadas juntas, para uma não furar o limite da outra.
   - `investmentWorkId` (UUID da obra de investimento)
   - `page`, `limit`
 - Response: paginação de DTO **enxuto de listagem** (sem `items`, `checklist`, `createdBy`, `collaborators` e sem qualquer `passwordHash`)
+- Ordenação: `updatedAt` descendente. A coluna Data da vistoria continua sendo `finalizedAt`.
 - Regra: esta listagem não retorna vistorias com status `RASCUNHO`
 - Regra: vistoria `POS_OBRA` só entra quando o resultado da OS exige pós-obra, a mesma lista das caixas do Painel de Controle. Fora da lista, a vistoria não aparece aqui nem na exportação.
 - Regra: se `status=RASCUNHO` for informado, o retorno é vazio (`data: []`)
@@ -1938,6 +1939,7 @@ Exemplo de item em `data`:
 | `investmentWork` | quando existir vínculo, retorna `{ id, name }` da obra de investimento |
 | `createdBy` | usuário criador da vistoria, no formato `{ name }` |
 | `updatedAt` | Fallback de “última alteração” ao montar views |
+| `resolutionGeneralPhotoPaths` | Até 3 URLs de fotos gerais lançadas na resolução. Lista vazia quando não há. |
 | `serviceDescription`, `locationDescription`, `createdAt`, `finalizedAt`, `scorePercent` | PDF / resumo |
 | `team`, `checklist` | Opcionais `{ name }` para enriquecer PDF; nomes também vêm do cache por `checklistId` / equipe |
 
@@ -2361,6 +2363,26 @@ Response 200:
 }
 ```
 
+### PUT /inspections/:id/resolution-photos
+
+- Auth: JWT + FISCAL ou SUPERVISOR
+- Só em `PENDENTE_AJUSTE`. Supervisor em qualquer módulo; fiscal só em `OBRAS_INVESTIMENTO`.
+- Substitui a lista de fotos gerais da resolução. O máximo é 3. A foto de cada item não conforme continua em `POST /inspections/:id/items/:itemId/resolve`.
+- Cada item de `photos` é uma URL `http` ou `https` (faça o upload antes). Lista vazia remove as fotos.
+
+Request JSON:
+
+```json
+{
+  "photos": [
+    "https://cdn.example/entorno-1.jpg",
+    "https://cdn.example/entorno-2.jpg"
+  ]
+}
+```
+
+Response 200: mesmo payload enxuto de `GET /inspections/:id`, com `resolutionGeneralPhotoPaths`.
+
 ### POST /inspections/:id/resolve
 
 - Auth: JWT + FISCAL ou GESTOR ou SUPERVISOR ou ADMIN
@@ -2699,7 +2721,8 @@ Response 200:
 - O mês é o dia em `America/Sao_Paulo` de `finalizedAt`. Rascunho fica de fora. Vistoria sem equipe entra no contrato e não entra na hierarquia.
 - Qualidade: Remoto e Campo são a nota. Pós-obra é a % aprovação. Obra de Investimento entra em Campo ou Pós-obra pelo `evaluationModule`.
 - Segurança Campo: média dos checklists que não são `Vistoria de Canteiro`. Canteiro: nota da última vistoria desse checklist no mês.
-- IT: média inteira dos módulos não nulos. Hierarquia: uma linha por pessoa e contrato, média entre o bloco de Qualidade e o de Segurança.
+- IT: média inteira dos módulos não nulos. No contrato, Pós-obra é a % aprovação.
+- Hierarquia: uma linha por pessoa e contrato. A Qualidade da linha é a média inteira das notas de Remoto, Campo, Pós-obra e Obra de Investimento, cada vistoria uma vez. A Segurança da linha não muda. A Média é a média entre os dois blocos.
 - `GET /dashboards/overview` não muda.
 
 Response 200:
